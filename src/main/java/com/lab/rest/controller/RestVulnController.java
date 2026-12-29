@@ -26,21 +26,21 @@ public class RestVulnController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    // 1. SQL Injection (VULNERABLE)
+    
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> getUser(@RequestParam String username) {
         String sql = "SELECT id, username, role FROM users WHERE username = '" + username + "'";
         return ResponseEntity.ok(jdbcTemplate.queryForList(sql));
     }
 
-    // 2. Cross-Site Scripting (VULNERABLE)
+    
     @GetMapping(value = "/greet", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> greet(@RequestParam String name) {
         String html = "<html><body><h1>Hola, " + name + "</h1></body></html>";
         return ResponseEntity.ok(html);
     }
 
-    // 3. Server-Side Request Forgery (VULNERABLE)
+    
     @PostMapping("/fetch")
     public ResponseEntity<ApiMessage> fetchUrl(@RequestBody FetchRequest request) throws IOException {
         URL targetUrl = new URL(request.url());
@@ -57,7 +57,7 @@ public class RestVulnController {
         }
     }
 
-    // Endpoint REST para obtener el token CSRF
+   
     @GetMapping("/csrf-token")
     public ResponseEntity<Map<String, String>> getCsrfToken(CsrfToken token) {
         return ResponseEntity.ok(Map.of(
@@ -66,7 +66,7 @@ public class RestVulnController {
         ));
     }
 
-    // 4. Cross-Site Request Forgery (CORREGIDO: Requiere token CSRF en cabecera + cookie SameSite=Strict)
+    
     @PostMapping("/users/password")
     public ResponseEntity<ApiMessage> changePassword(@RequestBody PasswordChangeRequest request) {
         String sql = "UPDATE users SET password = ? WHERE username = ?";
@@ -77,7 +77,7 @@ public class RestVulnController {
         return ResponseEntity.status(404).body(new ApiMessage("ERROR", "Usuario no encontrado"));
     }
 
-    // 5. Path Traversal (CORREGIDO: Normalización canónica y validación dentro de /tmp/docs)
+    
     @GetMapping("/files")
     public ResponseEntity<ApiMessage> readFile(@RequestParam String filename) throws IOException {
         if (filename == null || filename.isBlank()) {
@@ -98,7 +98,7 @@ public class RestVulnController {
         return ResponseEntity.ok(new ApiMessage("OK", Files.readString(resolvedPath)));
     }
 
-    // 6. OS Command Injection (VULNERABLE)
+   
     @PostMapping("/network/ping")
     public ResponseEntity<ApiMessage> pingHost(@RequestBody PingRequest request) throws IOException {
         String os = System.getProperty("os.name").toLowerCase();
